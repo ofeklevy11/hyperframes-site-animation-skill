@@ -1,0 +1,13 @@
+{
+  "name": "hyperframes-site-animation",
+  "description": "Connect HyperFrames (HeyGen) to your coding agent, sign in to your own account, and build a HyperFrames animation that runs inside your own website.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ofek Levy",
+    "url": "https://github.com/ofeklevy11"
+  },
+  "homepage": "https://github.com/ofeklevy11/hyperframes-site-animation-skill",
+  "repository": "https://github.com/ofeklevy11/hyperframes-site-animation-skill",
+  "license": "MIT",
+  "keywords": ["hyperframes", "animation", "website", "gsap", "mcp", "heygen"]
+}

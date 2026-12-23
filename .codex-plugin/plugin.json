@@ -1,0 +1,28 @@
+{
+  "name": "hyperframes-site-animation",
+  "description": "Connect HyperFrames (HeyGen) to Codex, sign in to your own account, and build a HyperFrames animation that runs inside your own website.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Ofek Levy",
+    "url": "https://github.com/ofeklevy11"
+  },
+  "homepage": "https://github.com/ofeklevy11/hyperframes-site-animation-skill",
+  "repository": "https://github.com/ofeklevy11/hyperframes-site-animation-skill",
+  "license": "MIT",
+  "keywords": ["hyperframes", "animation", "website", "gsap", "mcp", "heygen"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "HyperFrames Site Animation",
+    "shortDescription": "A HyperFrames animation inside your own website",
+    "longDescription": "Sets up HyperFrames for you (the HeyGen connector and the official skills), walks you through signing in to your own HeyGen account, then builds a HyperFrames animation inside a page of your website, previews it locally and checks it on mobile and desktop.",
+    "developerName": "Ofek Levy",
+    "category": "Creativity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/ofeklevy11/hyperframes-site-animation-skill",
+    "defaultPrompt": [
+      "Install HyperFrames for me and connect my account",
+      "Build a HyperFrames animation inside the hero of my site",
+      "תעשה לי אנימציה של HyperFrames בתוך האתר שלי"
+    ]
+  }
+}

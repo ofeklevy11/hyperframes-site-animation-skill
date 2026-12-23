@@ -1,0 +1,13 @@
+interface:
+  display_name: "HyperFrames Site Animation"
+  short_description: "Connect HyperFrames and build an animation inside your own website"
+  default_prompt: "Use $hyperframes-site-animation to connect HyperFrames to my HeyGen account and build an animation inside my website."
+policy:
+  allow_implicit_invocation: true
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "hyperframes"
+      description: "HyperFrames by HeyGen hosted connector (sign in with your own HeyGen account)"
+      transport: "streamable_http"
+      url: "https://mcp.heygen.com/mcp/hyperframes/"

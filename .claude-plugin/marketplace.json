@@ -1,0 +1,21 @@
+{
+  "name": "hyperframes-site-animation",
+  "owner": {
+    "name": "Ofek Levy",
+    "url": "https://github.com/ofeklevy11"
+  },
+  "metadata": {
+    "description": "One skill that connects HyperFrames to your agent and builds a HyperFrames animation inside your own website.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "hyperframes-site-animation",
+      "source": "./",
+      "description": "Connect HyperFrames (HeyGen) to Claude Code or Codex, sign in to your own account, and build a HyperFrames animation that runs inside your website.",
+      "category": "design",
+      "homepage": "https://github.com/ofeklevy11/hyperframes-site-animation-skill",
+      "license": "MIT"
+    }
+  ]
+}

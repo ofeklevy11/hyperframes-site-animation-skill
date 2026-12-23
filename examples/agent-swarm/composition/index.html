@@ -1,0 +1,258 @@
+<!doctype html>
+<!--
+  Agent swarm: an original HyperFrames composition (MIT, hyperframes-site-animation-skill).
+  500 small agents fly in from the edges, snap into a dot grid that draws "500",
+  a counter ticks up and a caption settles. Everything is computed from timeline time,
+  so HyperFrames can seek it frame by frame (render) and the web player can play it live.
+
+  Open alone in a browser with ?preview to watch it loop without the player.
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <title>Agent swarm (HyperFrames composition)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: #070b1f;
+        overflow: hidden;
+      }
+      #agent-swarm {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 50% 42%, #142050 0%, #070b1f 62%);
+        font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+        color: #e8ecff;
+      }
+      #swarm-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #swarm-caption {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 520px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+      #swarm-count {
+        font-size: 64px;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        font-variant-numeric: tabular-nums;
+        color: #ffffff;
+      }
+      #swarm-label {
+        font-size: 26px;
+        font-weight: 500;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #9fb4ff;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="agent-swarm"
+      data-composition-id="agent-swarm"
+      data-start="0"
+      data-width="1280"
+      data-height="720"
+      data-duration="8"
+    >
+      <canvas id="swarm-canvas" width="1280" height="720" data-layout-allow-overflow></canvas>
+      <div id="swarm-caption">
+        <div id="swarm-count">0</div>
+        <div id="swarm-label">agents online</div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var W = 1280;
+        var H = 720;
+        var DURATION = 8;
+        var TOTAL = 500;
+
+        // Seeded random (mulberry32): same numbers on every load, worker and seek.
+        function rng(seed) {
+          return function () {
+            seed |= 0;
+            seed = (seed + 0x6d2b79f5) | 0;
+            var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+        var rand = rng(500);
+
+        // 5x7 dot-matrix glyphs for the digits we draw.
+        var GLYPHS = {
+          5: ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
+          0: ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+        };
+        var TEXT = "500";
+        var CELL = 34; // px per glyph cell
+        var SUB = 4; // 4x4 candidate spots per lit cell
+        var GAP = CELL; // space between digits
+        var glyphW = 5 * CELL;
+        var totalW = TEXT.length * glyphW + (TEXT.length - 1) * GAP;
+        var originX = (W - totalW) / 2;
+        var originY = 70;
+
+        // Candidate spots: a 4x4 sub-grid inside every lit cell.
+        var spots = [];
+        for (var d = 0; d < TEXT.length; d++) {
+          var rows = GLYPHS[TEXT[d]];
+          for (var r = 0; r < 7; r++) {
+            for (var c = 0; c < 5; c++) {
+              if (rows[r][c] !== "1") continue;
+              for (var sy = 0; sy < SUB; sy++) {
+                for (var sx = 0; sx < SUB; sx++) {
+                  spots.push({
+                    x: originX + d * (glyphW + GAP) + c * CELL + (sx + 0.5) * (CELL / SUB),
+                    y: originY + r * CELL + (sy + 0.5) * (CELL / SUB),
+                  });
+                }
+              }
+            }
+          }
+        }
+        // 49 lit cells x 16 = 784 spots. Pick exactly 500, evenly spread, so the counter
+        // and the swarm agree.
+        var targets = [];
+        for (var k = 0; k < TOTAL; k++) targets.push(spots[Math.floor((k * spots.length) / TOTAL)]);
+
+        var COLORS = ["#5ee7ff", "#a78bfa", "#7cf0c8"];
+        var agents = targets.map(function (t, i) {
+          var angle = rand() * Math.PI * 2;
+          var radius = 820 + rand() * 260;
+          return {
+            tx: t.x,
+            ty: t.y,
+            sx: W / 2 + Math.cos(angle) * radius,
+            sy: H / 2 + Math.sin(angle) * radius,
+            delay: 0.15 + rand() * 1.5,
+            travel: 1.1 + rand() * 0.6,
+            bend: (rand() - 0.5) * 220,
+            phase: rand() * Math.PI * 2,
+            color: COLORS[i % COLORS.length],
+          };
+        });
+
+        var canvas = document.getElementById("swarm-canvas");
+        var ctx = canvas.getContext("2d");
+
+        function easeOutCubic(x) {
+          return 1 - Math.pow(1 - x, 3);
+        }
+        function clamp01(x) {
+          return x < 0 ? 0 : x > 1 ? 1 : x;
+        }
+
+        // One tiny robot: rounded body, two eyes, an antenna dot.
+        function drawAgent(x, y, s, color, eyesOpen, glow) {
+          ctx.fillStyle = color;
+          ctx.shadowColor = color;
+          ctx.shadowBlur = glow;
+          var r = s * 0.28;
+          ctx.beginPath();
+          ctx.moveTo(x - s / 2 + r, y - s / 2);
+          ctx.arcTo(x + s / 2, y - s / 2, x + s / 2, y + s / 2, r);
+          ctx.arcTo(x + s / 2, y + s / 2, x - s / 2, y + s / 2, r);
+          ctx.arcTo(x - s / 2, y + s / 2, x - s / 2, y - s / 2, r);
+          ctx.arcTo(x - s / 2, y - s / 2, x + s / 2, y - s / 2, r);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.fillRect(x - 0.6, y - s / 2 - 2.4, 1.2, 2.4);
+          ctx.fillStyle = "#070b1f";
+          var eh = eyesOpen ? s * 0.2 : s * 0.06;
+          ctx.fillRect(x - s * 0.26, y - s * 0.1, s * 0.16, eh);
+          ctx.fillRect(x + s * 0.1, y - s * 0.1, s * 0.16, eh);
+        }
+
+        function draw(t) {
+          ctx.clearRect(0, 0, W, H);
+          var pulse = t > 4.2 ? 0.5 + 0.5 * Math.sin((t - 4.2) * 2.2) : 0;
+          for (var i = 0; i < agents.length; i++) {
+            var a = agents[i];
+            var p = clamp01((t - a.delay) / a.travel);
+            var e = easeOutCubic(p);
+            // Curved flight: lerp plus a sideways bend that fades out on arrival.
+            var dx = a.tx - a.sx;
+            var dy = a.ty - a.sy;
+            var len = Math.sqrt(dx * dx + dy * dy) || 1;
+            var bend = Math.sin(Math.PI * e) * a.bend;
+            var x = a.sx + dx * e + (-dy / len) * bend;
+            var y = a.sy + dy * e + (dx / len) * bend;
+            if (p >= 1) y += Math.sin(t * 3 + a.phase) * 0.9; // hover once landed
+            var blink = (t * 0.45 + a.phase) % 1 < 0.05;
+            var size = 5.5 + 1.5 * e;
+            drawAgent(x, y, size, a.color, !blink, 4 + pulse * 6);
+          }
+        }
+
+        var state = { t: 0 };
+        var counter = { n: 0 };
+        var countEl = document.getElementById("swarm-count");
+
+        var tl = gsap.timeline({ paused: true });
+        // Canvas layer: redraw the exact frame for any timeline time.
+        tl.to(
+          state,
+          {
+            t: DURATION,
+            duration: DURATION,
+            ease: "none",
+            onUpdate: function () {
+              draw(state.t);
+            },
+          },
+          0,
+        );
+        // Counter 0 to 500 while the swarm lands.
+        tl.to(
+          counter,
+          {
+            n: TOTAL,
+            duration: 2.2,
+            ease: "power2.out",
+            onUpdate: function () {
+              countEl.textContent = String(Math.round(counter.n));
+            },
+          },
+          1.4,
+        );
+        tl.fromTo("#swarm-count", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 1.3);
+        tl.fromTo("#swarm-label", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 3.2);
+
+        draw(0);
+        // The HyperFrames runtime creates this registry; the guard keeps a plain browser happy too.
+        window.__timelines = window.__timelines || {};
+        window.__timelines["agent-swarm"] = tl;
+
+        // Standalone preview only (?preview): loop it without HyperFrames or the player.
+        if (/[?&]preview\b/.test(location.search)) {
+          tl.eventCallback("onComplete", function () {
+            setTimeout(function () {
+              tl.restart();
+            }, 1200);
+          });
+          tl.play();
+        }
+      })();
+    </script>
+  </body>
+</html>
