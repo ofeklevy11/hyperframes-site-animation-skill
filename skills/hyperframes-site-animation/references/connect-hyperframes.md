@@ -28,6 +28,39 @@ authentication"; `codex mcp add ...` saved it and opened HeyGen's OAuth authoriz
 The sign in itself was not completed in testing (it needs the user's own account), so
 always finish with the `list_projects` check below.
 
+## Windows: turn on Git long paths for the HyperFrames marketplace
+
+The `heygen-com/hyperframes` repo contains paths longer than the classic Windows limit.
+Tested on 23.12.2026: without long paths, `codex plugin marketplace add heygen-com/hyperframes`
+failed with `Filename too long` / "Clone succeeded, but checkout failed", then
+`plugin hyperframes was not found`. Claude Code hit the same error when its config folder
+had a long path. With long paths on, both installed `hyperframes@hyperframes` 0.10.65.
+
+Check: `git config --get core.longpaths` (prints `true` when already on).
+
+Option 1, nothing permanent (preferred). Turn it on only for the install commands:
+
+```bash
+# Git Bash: prefix each marketplace / plugin command
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.longpaths GIT_CONFIG_VALUE_0=true GIT_LFS_SKIP_SMUDGE=1 claude plugin marketplace add heygen-com/hyperframes
+```
+
+```powershell
+# PowerShell: set for this shell window only, then run the install commands in the same window
+$env:GIT_CONFIG_COUNT = "1"; $env:GIT_CONFIG_KEY_0 = "core.longpaths"; $env:GIT_CONFIG_VALUE_0 = "true"; $env:GIT_LFS_SKIP_SMUDGE = "1"
+codex plugin marketplace add heygen-com/hyperframes
+codex plugin add hyperframes@hyperframes
+```
+
+(`GIT_LFS_SKIP_SMUDGE=1` only skips large test videos the plugin does not need.)
+
+Option 2, permanent, only after the user says yes (it changes their global Git settings):
+`git config --global core.longpaths true`.
+
+If a failed attempt left a broken marketplace behind, remove it first
+(`claude plugin marketplace remove hyperframes` or `codex plugin marketplace remove hyperframes`)
+and add it again.
+
 ## What each piece gives you
 
 * **Connector (MCP)**: tools on the user's own HeyGen account. Typical tools: `compose`

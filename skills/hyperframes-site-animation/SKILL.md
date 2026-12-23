@@ -95,6 +95,18 @@ codex plugin marketplace add heygen-com/hyperframes
 codex plugin add hyperframes@hyperframes
 ```
 
+**Windows:** the HyperFrames repo has very long file paths. Without Git long paths the
+marketplace clone fails with `Filename too long` and then "plugin `hyperframes` was not
+found". Run the two marketplace/plugin commands with long paths turned on for that command
+only (no permanent change), for example in Git Bash:
+
+```bash
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.longpaths GIT_CONFIG_VALUE_0=true GIT_LFS_SKIP_SMUDGE=1 codex plugin marketplace add heygen-com/hyperframes
+```
+
+PowerShell and the permanent fix (`git config --global core.longpaths true`, only with the
+user's OK) are in [references/connect-hyperframes.md](references/connect-hyperframes.md).
+
 If your sandbox blocks a command that writes the agent's config, do not work around it:
 give the user the exact line to paste into their own terminal and wait.
 

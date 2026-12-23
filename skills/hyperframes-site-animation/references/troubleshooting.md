@@ -44,6 +44,13 @@ server is up.
 * Cloud actions can use credits. If the account has none left, tell the user; do not retry
   in a loop.
 
+## Windows: "Filename too long" or "plugin hyperframes was not found in marketplace hyperframes"
+
+The HyperFrames repo has very long paths and the clone's checkout failed. Remove the broken
+marketplace (`claude plugin marketplace remove hyperframes` / `codex plugin marketplace remove hyperframes`),
+then add it again with Git long paths on. See "Windows: turn on Git long paths" in
+`connect-hyperframes.md`.
+
 ## The plugin or skills are missing
 
 * Claude Code: `claude plugin list`. If `hyperframes@hyperframes` is missing, run the two
