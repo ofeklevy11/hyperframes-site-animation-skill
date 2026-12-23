@@ -107,8 +107,9 @@ A browser tab opens on HeyGen. Sign in (or create a free HeyGen account), approv
 and come back here." A newly added server or plugin may need a restart of Claude Code or
 `/reload-plugins` before it shows.
 
-**Codex**: "Run `codex mcp login hyperframes` in your terminal. A browser tab opens on
-HeyGen. Sign in, approve access, then start a new Codex session." In the Codex app, the
+**Codex**: `codex mcp add` usually starts the sign in by itself and prints a HeyGen link.
+If that did not finish, say: "Run `codex mcp login hyperframes` in your terminal. A browser
+tab opens on HeyGen. Sign in, approve access, then start a new Codex session." In the Codex app, the
 same server shows in its MCP settings, because the app and the CLI share
 `~/.codex/config.toml`.
 

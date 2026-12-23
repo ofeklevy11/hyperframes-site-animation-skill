@@ -22,6 +22,12 @@ The hosted connector is in beta per HeyGen's docs. Menus, plans and credits can 
 If a step below no longer matches what the user sees, read the hosted connector guide above
 and follow it.
 
+What was tested on 23.12.2026 (Claude Code 2.1.77, Codex CLI 0.159.2, Windows, clean
+isolated config folders): `claude mcp add ...` saved the server and reported "Needs
+authentication"; `codex mcp add ...` saved it and opened HeyGen's OAuth authorize page.
+The sign in itself was not completed in testing (it needs the user's own account), so
+always finish with the `list_projects` check below.
+
 ## What each piece gives you
 
 * **Connector (MCP)**: tools on the user's own HeyGen account. Typical tools: `compose`
@@ -58,7 +64,8 @@ claude mcp add --transport http --scope user hyperframes https://mcp.heygen.com/
 only if the user wants it saved in this repo's `.mcp.json` (it is then shared with anyone
 who clones the repo, and Claude Code asks to approve project servers).
 
-Check: `claude mcp get hyperframes` shows the URL and transport `http`.
+Check: `claude mcp get hyperframes` shows `Type: http`, the URL, and
+`Status: ! Needs authentication` until the user signs in (Step 3). That status is expected.
 
 Alternative without a terminal: on claude.ai open **Customize → Connectors → Discover**,
 search **HyperFrames**, choose **Connect** on "HyperFrames by HeyGen", then sign in. When
@@ -113,7 +120,12 @@ codex mcp add hyperframes --url https://mcp.heygen.com/mcp/hyperframes/
 ```
 
 This writes a `[mcp_servers.hyperframes]` entry with the `url` into
-`~/.codex/config.toml`. Check: `codex mcp get hyperframes`.
+`~/.codex/config.toml`. Because the server uses OAuth, Codex (0.159) then starts the sign
+in right away: it prints "Authorize `hyperframes` by opening this URL in your browser" and
+waits. If the user is at the keyboard, let them finish it there (that is Step 3). If it
+times out or you ran it without them, the server stays saved and `codex mcp login
+hyperframes` starts the sign in again later. Check: `codex mcp get hyperframes` shows the
+url; `codex mcp list` shows `Auth: Not logged in` until the user signs in.
 
 If the Codex sandbox does not let you run it (it writes outside the workspace), give the
 user the exact line to paste in their own terminal.

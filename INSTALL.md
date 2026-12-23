@@ -8,6 +8,10 @@ HeyGen account, build an animation inside their website).
 Repo: https://github.com/ofeklevy11/hyperframes-site-animation-skill
 Skill folder in the repo: `skills/hyperframes-site-animation/`
 
+Tested on 23.12.2026 with Claude Code 2.1.77 and Codex CLI 0.159.2 in clean config
+folders: the plugin routes in A1 and B1 install this skill straight from GitHub and the
+plugin shows as enabled.
+
 Rules while installing:
 
 * Explain each step to the user in one short sentence, in their language.
@@ -62,7 +66,7 @@ cp -R "$tmp/repo/skills/hyperframes-site-animation" ~/.claude/skills/
 Windows PowerShell:
 
 ```powershell
-$tmp = Join-Path $env:TEMP "hf-site-skill"
+$tmp = Join-Path $env:TEMP ("hf-site-skill-" + [guid]::NewGuid())
 git clone --depth 1 https://github.com/ofeklevy11/hyperframes-site-animation-skill.git $tmp
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
 Copy-Item -Recurse -Force "$tmp\skills\hyperframes-site-animation" "$HOME\.claude\skills\"
@@ -104,7 +108,7 @@ cp -R "$tmp/repo/skills/hyperframes-site-animation" ~/.agents/skills/
 Windows PowerShell:
 
 ```powershell
-$tmp = Join-Path $env:TEMP "hf-site-skill"
+$tmp = Join-Path $env:TEMP ("hf-site-skill-" + [guid]::NewGuid())
 git clone --depth 1 https://github.com/ofeklevy11/hyperframes-site-animation-skill.git $tmp
 New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
 Copy-Item -Recurse -Force "$tmp\skills\hyperframes-site-animation" "$HOME\.agents\skills\"
